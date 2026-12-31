@@ -126,7 +126,7 @@ const THREATS = {
     sHow: 'No viajas en avión: avanzas por tierra y saltas con el viento, que cambia cada pocas semanas. Los países colonizados que se tocan forman red y crecen más rápido.',
     sPoints: 'Esporas', sAct: 'Brotar', sInf: 'Colonizados', sDead: 'Consumidos', sCure: 'Antifúngico', sMeter: 'Red de micelio',
     aDefaultNames: ['Micelio rey', 'Cordyceps S. L.', 'Boletus Satán', 'Pie de titán', 'La Trufa', 'Humedad'],
-    oSim: { kCure: 1.35, B: .0385, kAir: .03, kSea: .06, kLand: .85, sHot: .1, sCold: .6, sArid: .7, sHealth: .35, digital: 0, domI: 1, g0: .024, let0: 0, milKill: 0, fade: 0 },
+    oSim: { kCure: .9, B: .0385, kAir: .03, kSea: .06, kLand: .85, sHot: .1, sCold: .6, sArid: .7, sHealth: .35, digital: 0, domI: 1, g0: .024, let0: 0, milKill: 0, fade: 0 },
     aBranches: [
       { sName: 'Esporas', aUp: [
         up('trunk-mushroom', 'Cuerpos fructíferos', 'Aparecen en jardines, sótanos y zapatos.', { con: .22, rur: .2 }),

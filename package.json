@@ -7,7 +7,8 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "sim": "node tools/sim.mjs n=6 d=epidemia",
-    "fuzz": "node tools/fuzz.mjs"
+    "fuzz": "node tools/fuzz.mjs",
+    "tactic": "node tools/tactic.mjs"
   },
   "devDependencies": {
     "@iconify-json/game-icons": "^1.2.4",

@@ -5,6 +5,8 @@
 import { load } from './engine.mjs';
 const E = load(); const { Game, THREATS, THREAT_IDS, DIFFS, CONDITIONS, PERKS, COUNTRIES, EVENTS } = E;
 export const args = Object.fromEntries(process.argv.slice(2).filter(s => s.includes('=')).map(s => s.split('=')));
+// Multipliers to try values without touching the source: hit=1.5 hold=1.2 stand=.9 strike=.8 cure=1.1 …
+for (const d in E.TACTIC) { for (const k in E.TACTIC[d]) if (args[k]) E.TACTIC[d][k] *= +args[k]; for (const k of ['cure', 'vig', 'spread', 'inc', 'cost']) if (args[k]) DIFFS[d][k] *= +args[k]; }
 const W0 = { con: 3, aire: .7, mar: .5, tier: .6, urb: .8, rur: .4, pobre: .6, inv: .4, ver: .3, hum: .5, calor: .9, frio: .9, arido: .7, rico: 1.6, adn: 2, sig: .6, fren: 1, def: 2.2, dur: 2.2, cap: 2, atb: 3, viento: .8, red: 1.4, muro: 1, drift: 1, err: -1.5, volver: 1, viejo: 1, joven: .7, caos: .4 };
 const STYLE = {
   sigilo:  { early: { sig: 4, grav: -9, let: -160, con: 3 }, late: { let: 300, caos: 1.4, grav: -.3 }, turn: .3, ab: 1 },
@@ -37,7 +39,18 @@ export const play = (sThreat, sDiff, iSeed, sBot, oHook, oOpt = {}) => {
       else if (o.t === 'card') { k = Math.floor(rnd() * o.a.length); iDec++; }
       else if (o.t === 'mut') { iDec++; if (!bRnd) { const b = o.a.map((s, i) => [val(s), i, g.weight(s)]).sort((x, y) => y[0] - x[0])[0]; k = b[0] < .3 || g.load() + b[2] > g.loadMax() + 1 ? -1 : b[1]; } }
       else if (o.t === 'proj') iDec++;
+      else if (o.t === 'goal') { iDec++; const aH = g.reach(); k = bRnd ? Math.floor(rnd() * o.a.length) : o.a.map((q, i) => [q.rk * (q.hard > 1 ? .5 : 1) * (q.r === 'cure' ? 1.4 : 1) * (q.id === 'ahorro' ? .5 : 1) * (q.id === 'llegar' && aH[q.c] > q.days * 1.4 ? .5 : 1), i]).sort((x, y) => y[0] - x[0])[0][1]; if (args.nogoal) k = -1; }
+      else if (o.t === 'last') { iDec++; const W = { sigilo: ['raices', 'naves'], rapido: ['aliento', 'naves'], caos: ['arda', 'aliento'], control: ['naves', 'arda'] }; const j = bRnd ? -1 : o.a.findIndex(s => W[sBot].includes(s)); k = args.nolast ? -1 : j < 0 ? Math.floor(rnd() * o.a.length) : j; }
+      else if (o.t === 'quit') k = 0;
       g.resolve(k); }
+    // Strategy layer: course, council plans and strongholds.
+    if (g.iDay % 5 === 2) {
+      if (!args.noaim && !g.aimWait() && (g.iAimC < 0 || g.aC[g.iAimC].was || g.iDay > g.iAimDay + 60) && g.nCountries < 170) {
+        if (bRnd) { if (rnd() < .15) g.setAim(g.choose(i => !g.aC[i].was)); }
+        else { const aH = g.reach(), o = g.oGoal?.id === 'llegar' && !g.aC[g.oGoal.c].was ? g.oGoal.c : -1; let b = o, n = 0; if (o < 0) for (let i = 0; i < COUNTRIES.length; i++) if (!g.aC[i].was && aH[i] < 160) { const p = COUNTRIES[i], v = (Math.pow(p.popShare, .5) * g.aEnv[i] + (sBot === 'control' ? 1.2 : .5) * Math.pow(p.rc, .5) + .02 * p.links.length * (g.aC[i].land ? 1 : .3) + .25 * ({ sigilo: { base: 1.4, cruce: 1 }, rapido: { hub: 2, mass: 1.6, cruce: 1 }, caos: { hub: 1, mass: 1.5 }, control: { lab: 2.4 } }[sBot][E.PRIZE_OF[i]] || .5)) / (12 + aH[i]); if (v > n) { n = v; b = i; } } if (b >= 0) g.setAim(b); } }
+      if (g.oPlan && !args.noveto && g.nPoints > g.vetoCost() * (bRnd ? 1 : 1.5) && (bRnd ? rnd() < .06 : g.nVetoes < 9 && g.oPlan.d - g.iDay < 16 && g.planImpact().harm > +(args.harm || .2))) { g.veto(); iDec++; }
+      if (!args.nosiege && g.aBast?.length && !g.siegeWait() && g.nPoints >= g.siegeCost() && (!bRnd || rnd() < .3)) { const b = g.aBast.filter(q => q.h > 0).sort((x, y) => (bRnd ? rnd() - .5 : (g.siegeHit(y) / y.h) * (y.k === 'lab' && g.nCure < 1 ? 1.5 : 1) - (g.siegeHit(x) / x.h) * (x.k === 'lab' && g.nCure < 1 ? 1.5 : 1)))[0]; if (b) { g.siege(b.c); iDec++; } }
+    }
     if (g.iDay % 5 === 0) {
       g.aPicks.slice().forEach(o => { if (rnd() < (bRnd ? .35 : .5)) g.collect(o.id); });
       const a = g.available().filter(s => s < 'd' || args.nospec !== '1' && oOpt.spec !== '-' && s[0] === (g.spec() || planSpec()));

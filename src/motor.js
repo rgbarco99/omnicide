@@ -63,7 +63,7 @@ class Game {
     this.nPoints = 16; this.nSpent = 0; this.nCure = 0; this.bCure = false; this.nDeploy = 0; this.bDetected = false; this.iDetect = 0; this.iAlert = 0; this.nAware = 0;
     this.aOwned = []; this.mLvl = {}; this.aSynOn = []; this.aCards = []; this.mFlag = {}; this.oPerm = {}; this.aMods = []; this.aPol = []; this.aNews = []; this.aHist = []; this.aFx = []; this.aPicks = []; this.aTrips = []; this.aPending = [];
     this.mUse = {}; this.mCd = {}; this.aUsedEv = []; this.mMile = {}; this.nMeter = this.T === 'idea' ? .5 : 0; this.nHypeBoost = 0; this.iDiscount = 0; this.ark = 0; this.nReserve = this.T === 'alien' ? 1 : 0; this.nShipClock = 0; this.iWind = 0; this.iWindEnd = 0; this.nAtb = 0;
-    this.nInf = 0; this.nDead = 0; this.nDom = 0; this.nCountries = 0; this.iPickId = 1; this.bOver = false; this.bWon = false; this.oStats = { stealthPop: 0, purges: 0, picks: 0, fallen: 0, muts: 0, peak: 0, net: 0, ships: 0, proj: 0, over: 0 }; this.aLater = []; this.aProj = []; this.aProjUsed = []; this.iNextProj = 0; this.aCal = [];
+    this.nInf = 0; this.nDead = 0; this.nDom = 0; this.nCountries = 0; this.iPickId = 1; this.bOver = false; this.bWon = false; this.oStats = { stealthPop: 0, purges: 0, picks: 0, fallen: 0, muts: 0, peak: 0, net: 0, ships: 0, proj: 0, over: 0 }; this.aLater = []; this.aProj = []; this.aProjUsed = []; this.iNextProj = 0; this.aCal = []; this.initTactics();
     const oD = DIFFS[this.sDiff]; this.nTarget = oD.target * (TARGET_K[this.T] || 1);
     const aGov = Object.keys(GOVS), nW = aGov.reduce((n, k) => n + GOVS[k].w, 0);
     this.aC = COUNTRIES.map(p => { let r = this.rnd() * nW, k = 0; while ((r -= GOVS[aGov[k]].w) > 0) k++; return { I: 0, D: 0, R: 0, a: 0, o: 1, air: true, sea: true, land: true, lock: 0, gov: aGov[k], cl: 0, ships: 0, fort: 0, was: 0, down: 0, spore: 0, ripe: 0, t0: -1 }; });
@@ -84,7 +84,7 @@ class Game {
   // ---------- Randomness and dates ----------
   static hash(iSeed) { let t = (iSeed + 0x6D2B79F5) | 0; t = Math.imul(t ^ t >>> 15, 1 | t); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   static startDay(iSeed) { return Math.floor(Game.hash(iSeed ^ 0x51ED) * 365); }
-  static revive(o) { const g = Object.assign(Object.create(Game.prototype), { aLater: [], aProj: [], aProjUsed: [], iNextProj: 0, mLvl: {} }, o); g.patchTree(); g.oStats = { muts: 0, peak: g.nCure, net: 0, ships: 0, proj: 0, over: 0, ...g.oStats }; g.aFx = []; g.recalc(); g.tally(); return g; }
+  static revive(o) { const g = Object.assign(Object.create(Game.prototype), { aLater: [], aProj: [], aProjUsed: [], iNextProj: 0, mLvl: {} }, o); g.patchTree(); g.oStats = { muts: 0, peak: g.nCure, net: 0, ships: 0, proj: 0, over: 0, ...g.oStats }; g.initTactics(); g.aFx = []; g.recalc(); g.tally(); return g; }
   rnd() { this.iRng = (this.iRng + 0x6D2B79F5) | 0; let t = this.iRng; t = Math.imul(t ^ t >>> 15, 1 | t); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   date(iDay = this.iDay) { return new Date(Date.UTC(2027, 0, 1 + this.iStart + iDay)); }
   doy() { return (this.iStart + this.iDay) % 365; }
@@ -126,7 +126,7 @@ class Game {
   seed(c, nFrac, bQuiet) {
     if (c < 0) return; const o = this.aC[c], p = COUNTRIES[c], n = Math.max(nFrac, 25 / p.pop);
     const nRoom = Math.max(0, 1 - o.I - o.D - o.R); if (nRoom <= 0) return;
-    if (o.I <= 0 && !o.was) { o.was = 1; o.t0 = this.iDay; this.nCountries++; if (!bQuiet || this.iDay > 0) { this.pts((.75 + 1.5 * Math.pow(p.popShare, .35) + .5 * p.rich) * DIFFS[this.sDiff].inc * (1 + this.S.adn * .5)); this.aFx.push({ k: 'new', c }); if (this.rule('cadena') && this.iDay > 1 && this.rnd() < .8 * this.rule('cadena')) { const j = this.choose(k => p.links.includes(k) && this.aC[k].I <= 0, k => COUNTRIES[k].pop ** .3 * this.aEnv[k]); if (j >= 0) this.trip(c, j, 'land', 3e-4); } if (this.nCountries < 9 || p.popRank < 25) this.news(`${THREATS[this.T].sInf} en ${p.n}`, 1); } }
+    if (o.I <= 0 && !o.was) { o.was = 1; o.t0 = this.iDay; this.nCountries++; if (!bQuiet || this.iDay > 0) { this.pts((.75 + 1.5 * Math.pow(p.popShare, .35) + .5 * p.rich) * DIFFS[this.sDiff].inc * (1 + this.S.adn * .5)); this.aFx.push({ k: 'new', c }); if (c === this.iAimC) this.aimDone(c); if (this.rule('cadena') && this.iDay > 1 && this.rnd() < .8 * this.rule('cadena')) { const j = this.choose(k => p.links.includes(k) && this.aC[k].I <= 0, k => COUNTRIES[k].pop ** .3 * this.aEnv[k]); if (j >= 0) this.trip(c, j, 'land', 3e-4); } if (this.nCountries < 9 || p.popRank < 25) this.news(`${THREATS[this.T].sInf} en ${p.n}`, 1); } }
     o.I += Math.min(nRoom, n);
   }
   kill(c, n) { const o = this.aC[c], k = Math.min(n, 1 - o.D), nI = Math.min(k, o.I), nFree = Math.max(0, 1 - o.I - o.D - o.R); o.I -= nI; o.R = Math.max(0, o.R - Math.max(0, k - nI - nFree)); o.D += k; }
@@ -135,7 +135,7 @@ class Game {
   fortify(c) { const o = this.aC[c]; o.fort = 1; o.air = o.sea = o.land = false; o.cl = this.iDay; this.aFx.push({ k: 'close', c }); }
   reopen(k, iDays) { const a = this.aC.map((o, i) => i).filter(i => { const o = this.aC[i]; return !(o.air && o.sea && o.land); }).sort((x, y) => (this.aC[x].I > 0) - (this.aC[y].I > 0)); a.slice(0, k).forEach(i => { const o = this.aC[i]; o.air = o.sea = o.land = true; o.fort = 0; o.hold = this.iDay + iDays; }); }
   closedCount() { return this.aC.reduce((n, o) => n + (!o.air || !o.land ? 1 : 0), 0); }
-  freeUpgrade() { const a = this.available('abc' + this.spec()); if (!a.length) return ''; const s = a[Math.floor(this.rnd() * a.length)]; this.gain(s); return `Mejora gratis: ${this.up(s).sName}.`; }
+  freeUpgrade() { const a = this.available('abc' + this.spec()); if (!a.length) return ''; const s = a[Math.floor(this.rnd() * a.length)]; this.gain(s); this.nGifts++; return `Mejora gratis: ${this.up(s).sName}.`; }
   news(s, l = 0) { this.aNews.push({ d: this.iDay, s, l }); if (this.aNews.length > 60) this.aNews.shift(); }
 
   // ---------- Upgrades ----------
@@ -163,7 +163,7 @@ class Game {
   }
   weight(s, iLvl = this.mLvl[s] || 0) { const n = (s < 'd' ? LOAD_ROW : LOAD_SPEC)[this.row(s)], q = LEVELS[iLvl]; return !q ? n : q.load > 0 ? n + q.load : n * (1 + q.load); }
   load(aIds = this.aOwned) { const n = aIds.reduce((q, s) => q + this.weight(s), 0), k = this.aSynOn.filter(i => !isBadSyn(THREATS[this.T].aSyn[i])).length; return Math.max(0, n - Math.min(6, k)); }
-  loadMax() { return DIFFS[this.sDiff].load + (this.mFlag.espalda ? 4 : 0) + GROW_LOAD * GROWTH.filter(([k, n]) => this[k] >= n).length; }
+  loadMax() { return DIFFS[this.sDiff].load + (this.mFlag.espalda ? 4 : 0) + (this.nLoadUp || 0) + GROW_LOAD * GROWTH.filter(([k, n]) => this[k] >= n).length; }
   nextLoad() { return GROWTH.find(([k, n]) => this[k] < n); }
   over() { return Math.max(0, this.load() - this.loadMax()); }
   rule(sFlag) { return this.oRule && this.oRule.f === sFlag ? this.oRule.k : 0; }
@@ -266,7 +266,7 @@ class Game {
 
   // An explosive outbreak swamps the laboratories: rewards fast builds.
   surge() { const k = this.rule('desborde'); return clamp((this.nRush || 0) * 62 * (1 + k), 0, .55 + .17 * k); }
-  research(i) { const o = this.aC[i], p = COUNTRIES[i], g = GOVS[o.gov]; return p.rc * g.res * (THREATS[this.T].oSim.sHealth ? 1 : 1 - .4 * this.S.rico * p.health) * Math.max(0, 1 + (this.mLocal[i]?.res || 0)) * Math.pow(o.a, .8) * Math.pow(o.o, 1.15) * (1 - o.D) * (1 - Math.min(.95, o.I * (.45 + (this.perk()?.brain || 0)))); }
+  research(i) { const o = this.aC[i], p = COUNTRIES[i], g = GOVS[o.gov]; return p.rc * g.res * (THREATS[this.T].oSim.sHealth ? 1 : 1 - .4 * this.S.rico * p.health) * Math.max(0, 1 + (this.mLocal[i]?.res || 0)) * (this.bast('lab') ? 1.4 : 1) * Math.pow(o.a, .8) * Math.pow(o.o, 1.15) * (1 - o.D) * (1 - Math.min(.95, o.I * (.45 + (this.perk()?.brain || 0)))); }
   force(i) { const o = this.aC[i], p = COUNTRIES[i]; return p.mil * GOVS[o.gov].mil * DIFFS[this.sDiff].mil * this.condK('mil') * (.15 + .85 * o.o) * (1 - o.D) * Math.max(.05, 1 + (this.mLocal[i]?.mil || 0)) * (this.rule('legion') && this.near(i, .04) >= 2 ? 1 - .6 * this.rule('legion') : 1); }
   near(i, nMin) { let k = 0; for (const j of COUNTRIES[i].links) if (this.aC[j].I > nMin) k++; return k; }
   threatK() { // Global multiplier given by each threat's own mechanic.
@@ -281,7 +281,7 @@ class Game {
   grow(i, nK) {
     const o = this.aC[i], p = COUNTRIES[i], { S } = this, oL = this.mLocal[i], oS = THREATS[this.T].oSim, nRoom = Math.max(0, this.aCap[i] - o.I - o.D - o.R); if (o.I <= 0) return 0;
     const nCon = Math.pow(Math.max(.12, 1 + S.con + (oL?.con || 0) + (this.mCal?.[i]?.con || 0)), .68); let nBeta = oS.B * DIFFS[this.sDiff].spread * nCon * this.aEnv[i] * nK * this.nClumsy * (1 - o.lock * .55 * (1 - S.muro * .4)) * (1 + .3 * (1 - o.o));
-    if (oL?.rico) nBeta *= 1 + oL.rico * p.health * oS.sHealth;
+    if (this.bast('mil')) nBeta *= .82; if (this.iAimC >= 0 && (i === this.iAimC || p.links.includes(this.iAimC))) nBeta *= i === this.iAimC ? 1.3 : 1.1; if (oL?.rico) nBeta *= 1 + oL.rico * p.health * oS.sHealth;
     if (S.red || this.T === 'hongo') { const k = this.near(i, .01); nBeta *= 1 + (this.T === 'hongo' ? .14 : 0) * Math.min(3, k) + S.red * .3 * Math.min(1, k / 3); if (this.rule('pina') && k >= 3) nBeta *= 1 + .9 * this.rule('pina'); }
     if (!this.bDetected) nBeta *= 1 + .5 * this.rule('latente'); if (this.wave()) nBeta *= 1 + .9 * this.rule('oleadas'); if (this.rule('gimnasio')) nBeta *= 1 + .45 * this.rule('gimnasio') * this.resist(); if (o.o < .22 && this.rule('derrumbe')) nBeta *= 1 + .8 * this.rule('derrumbe');
     let dI = nBeta * (o.I + .14 * this.rule('muerte') * o.D) * nRoom * Math.pow(nRoom, .35) / Math.max(.2, 1 - o.D);
@@ -294,7 +294,8 @@ class Game {
   }
   lethal(i) { const o = this.aC[i], oS = THREATS[this.T].oSim, nCare = oS.sHealth ? 1 - .4 * COUNTRIES[i].health * o.o * (1 - this.S.rico) : 1; return Math.min(.4, (oS.let0 + this.S.let) * nCare * (1 + .5 * (1 - o.o))); }
   fades(i) { const o = this.aC[i], nF = THREATS[this.T].oSim.fade; return nF ? o.I * nF / Math.max(.3, 1 + this.S.dur * 1.25) * (1.35 - .7 * this.nMeter) * (.6 + .6 * COUNTRIES[i].hdi) : 0; }
-  visible() { return Math.max(.004, (THREATS[this.T].oSim.g0 + this.S.grav) * (1 - this.S.sig)) + this.S.let * 6; }
+  // Once the world knows you, hiding still helps, but less.
+  visible() { return Math.max(.004, (THREATS[this.T].oSim.g0 + this.S.grav) * (1 - (this.bDetected ? .6 : 1) * this.S.sig)) + this.S.let * 6; }
   alarmK() { return this.bDetected ? 1 - .3 * this.rule('latente') : 1; }
   brake() { return 1 + Math.max(-.55, this.S.fren); }
 
@@ -305,8 +306,8 @@ class Game {
     this.aMods = this.aMods.filter(m => m.u > this.iDay); this.aPol = this.aPol.filter(m => m.u > this.iDay);
     this.stepCalendar(); if (this.aMods.length !== iBefore) this.recalc(); else if (this.iDay % 4 === 0) this.calcEnv();
     const { S } = this, nK = this.threatK(), nTrial = this.nCure > .75 ? .82 : this.nCure > .5 ? .91 : 1, nVis = this.visible(), nVigK = oD.vig * this.condK('vig') * this.alarmK(), nLockK = this.condK('lock');
-    const nWorldFear = (.0022 + .021 * Math.pow(this.nInf + this.nDead, .4)) * (1 - Math.max(0, S.sig) * .48) * (.8 + S.grav * 2.1);
-    let nNewI = 0, nNewD = 0, nDetect = 0, nEnergy = 0;
+    const nWorldFear = (.0022 + .021 * Math.pow(this.nInf + this.nDead, .4)) * (1 - Math.max(0, S.sig) * .3) * (.8 + S.grav * 2.1);
+    let nNewI = 0, nNewD = 0, nDetect = 0, nEnergy = 0; const nDom0 = this.nDom, nI0 = this.nInf + this.nDead;
     if (this.nCure >= 1) this.nDeploy = Math.min(1, this.nDeploy + (this.mFlag.planta ? 2 : 1) / (70 * (1 + Math.max(0, S.fren) * .35)));
     for (let i = 0; i < N_COUNTRIES; i++) {
       const o = this.aC[i], p = COUNTRIES[i], g = GOVS[o.gov], oL = this.mLocal[i], oCal = this.mCal?.[i]; let dD = 0;
@@ -350,7 +351,7 @@ class Game {
     this.stepWorld(nDetect, oD); this.stepIncome(nNewI, nNewD, nEnergy); this.stepProjects(); this.stepAgenda(oD);
     const q = this.oStats; q.peak = Math.max(q.peak, this.nCure); if (this.T === 'hongo') q.net = Math.max(q.net, this.nMeter); if (this.T === 'alien') q.ships = Math.max(q.ships, this.aC.reduce((n, o) => n + o.ships, 0));
     if (this.iDay % 4 === 0) { this.aHist.push([this.iDay, +this.nInf.toFixed(4), +this.nDead.toFixed(4), +this.nCure.toFixed(3), +this.nOrder.toFixed(3)]); if (this.aHist.length > 420) this.aHist = this.aHist.filter((_, k) => k % 2 === 0); }
-    this.checkEnd();
+    this.stepTactics(oD, nDom0, nI0); if (!this.bOver) this.checkEnd();
   }
 
   stepMeasures(i, o, p, g, nLockK) {
@@ -365,9 +366,9 @@ class Game {
   }
 
   // Visits every route with its chance of carrying the threat today from i to j.
-  routes(fn) {
-    const { S, aC } = this, oS = THREATS[this.T].oSim, nLeak = .015 + S.muro * .4 + .12 * this.nChaos, fnOpen = (o, k) => o[k] ? 1 : o.fort ? nLeak * .4 : nLeak, nHide = this.bDetected ? 1 : 1 + .5 * this.rule('latente');
-    const fnTry = (i, j, nP, k) => { const a = aC[i]; if (a.I < 1e-6) return; const b = aC[j]; if (b.I > .004 || b.D > .9) return; fn(i, j, k, nHide * nP * Math.pow(a.I, .45) * fnOpen(a, k) * fnOpen(b, k) * (.2 + .8 * Math.min(1.5, this.aEnv[j])) * (this.T === 'zombies' ? 1.15 - .5 * Math.min(1, this.force(j) * b.a) : 1)); };
+  routes(fn, nMinI = 0) {
+    const { S, aC } = this, aK = this.aimK(), oS = THREATS[this.T].oSim, nLeak = .015 + S.muro * .4 + .12 * this.nChaos, fnOpen = (o, k) => o[k] ? 1 : o.fort ? nLeak * .4 : nLeak, nHide = this.bDetected ? 1 : 1 + .5 * this.rule('latente');
+    const fnTry = (i, j, nP, k) => { const a = aC[i]; if (a.I < 1e-6 && !nMinI) return; const b = aC[j]; if (b.I > .004 || b.D > .9) return; fn(i, j, k, (aK ? aK[j] : 1) * nHide * nP * Math.pow(a.I < 1e-6 ? nMinI : a.I, .45) * fnOpen(a, k) * fnOpen(b, k) * (.2 + .8 * Math.min(1.5, this.aEnv[j])) * (this.T === 'zombies' ? 1.15 - .5 * Math.min(1, this.force(j) * b.a) : 1)); };
     const nSp = (.55 + .45 * DIFFS[this.sDiff].spread) * (1 + 1.6 * this.nChaos);
     if (oS.kAir * (1 + S.aire) > .004) for (const [i, j, w] of AIR_LINKS) { const nP = .021 * nSp * oS.kAir * (1 + S.aire + (this.mCal?.[i]?.aire || 0) + (this.mCal?.[j]?.aire || 0)) * w / 45; fnTry(i, j, nP, 'air'); fnTry(j, i, nP, 'air'); }
     if (oS.kSea) for (let q = 0; q < SEA_LINKS.length; q++) { const [i, j, w] = SEA_LINKS[q]; const nP = .015 * nSp * oS.kSea * (1 + S.mar + (this.mCal?.[i]?.mar || 0)) * w / 45; fnTry(i, j, nP, 'sea'); fnTry(j, i, nP, 'sea'); }
@@ -403,7 +404,7 @@ class Game {
     if (this.T === 'bacteria') { this.nAtb = clamp(this.nAware * 1.05 + this.nCure * .25, 0, 1); this.nMeter = clamp(this.nMeter + this.nAtb * Math.pow(this.nInf, .4) * .0040 * (1 + S.atbUp), 0, 1); }
     if (this.T === 'hongo') {
       if (this.iDay >= this.iWindEnd) this.newWind();
-      for (let i = 0; i < N_COUNTRIES; i++) { const o = this.aC[i]; if (o.I > .01 && this.rnd() < .0024 * (1 + S.viento * 1.9) * Math.pow(o.I, .4)) { const a = this.windTargets(i).filter(j => this.aC[j].I <= 0); if (a.length) this.trip(i, a[Math.floor(this.rnd() * a.length)], 'wind'); } }
+      for (let i = 0; i < N_COUNTRIES; i++) { const o = this.aC[i]; if (o.I > .01 && this.rnd() < .0024 * (1 + S.viento * 1.9) * Math.pow(o.I, .4)) { const aIn = this.windTargets(i).filter(j => this.aC[j].I <= 0); if (aIn.length) { const aK = this.aimK(); let r = this.rnd() * aIn.reduce((n, j) => n + (aK ? aK[j] : 1), 0), k = 0; for (; k < aIn.length - 1; k++) if ((r -= aK ? aK[aIn[k]] : 1) <= 0) break; this.trip(i, aIn[k], 'wind'); } } }
       this.nMeter = this.network();
     }
     if (this.T === 'zombies') this.nMeter = this.nInf;
@@ -430,18 +431,11 @@ class Game {
       if (this.nCure >= 1 && this.rule('bastion')) COUNTRIES.map((p, i) => [this.aC[i].I * p.popShare, i]).sort((x, y) => y[0] - x[0]).slice(0, Math.round(12 * this.rule('bastion'))).forEach(([n, i]) => { if (n > 0) this.aC[i].spore = 1; });
       if (this.nCure >= 1) { this.iCureDay = this.iDay; this.news(`${THREATS[this.T].sCure} listo. Empieza el despliegue`, 2); this.aFx.push({ k: 'cured' }, { k: 'shake' }); }
     }
-    if (this.iAlert >= 2 && this.iDay >= this.iNextPolicy) this.passPolicy(oD);
+    this.stepPlans(oD);
   }
   detect() { this.bDetected = true; this.iDetect = this.iDay; const c = this.choose(i => this.aC[i].I > 1e-6, i => Math.pow(this.aC[i].I, .4) * (.1 + COUNTRIES[i].health)); this.iFinder = c; if (c >= 0) this.aC[c].a = Math.max(this.aC[c].a, .25); { // The more visible and the less spread you are when found, the bigger the scare.
     const nShock = (.05 + Math.max(0, this.S.grav) * .8 + Math.max(0, (50 - this.nCountries) / 50) * .12) * DIFFS[this.sDiff].vig; this.nShock = nShock; this.aC.forEach((o, i) => { o.a = clamp(o.a + nShock * (.4 + .6 * COUNTRIES[i].health), 0, 1); }); }
     if (this.rule('latente')) this.pts(30 * this.rule('latente')); this.aPending.push({ t: 'found', c }); this.news(`${c >= 0 ? COUNTRIES[c].n : 'Un laboratorio'} da la alarma: descubren «${this.sName}»`, 2); this.aFx.push({ k: 'detect', c }); }
-  passPolicy(oD) {
-    this.iNextPolicy = this.iDay + Math.round(oD.policy * (.75 + this.rnd() * .5)); const nExp = this.sDiff === 'apocalipsis' ? 2.2 : this.sDiff === 'catastrofe' ? 1.6 : 1;
-    const a = POLICIES.filter(q => (!q.only || q.only.includes(this.T)) && !(q.not || []).includes(this.T) && !this.aPol.some(z => z.id === q.id)).map(q => [q, Math.pow(Math.max(0, q.w(this)), nExp)]).filter(q => q[1] > 0); if (!a.length) return;
-    let r = this.rnd() * a.reduce((n, q) => n + q[1], 0), oP = a[0][0]; for (const [q, w] of a) if ((r -= w) <= 0) { oP = q; break; }
-    const iMods = this.aMods.length; oP.run(this); this.aMods.slice(iMods).forEach(q => { q.pol = 1; }); this.aPol.push({ id: oP.id, u: this.iDay + Math.max(20, oP.days), s: this.iDay }); this.news(`Consejo mundial: ${oP.n.toLowerCase()}`, 1); this.aFx.push({ k: 'policy', id: oP.id });
-  }
-
   income(nNewI, nNewD, nEnergy) {
     const oD = DIFFS[this.sDiff], nK = .62 * oD.inc * Math.max(.3, 1 + this.S.adn) * (this.T === 'ia' ? .85 : 1); let n = .08 + nNewI * 88 + nNewD * (THREATS[this.T].oSim.domI ? 26 : 74) * (1 + 1.2 * this.rule('muerte')) + .10 * Math.pow(this.nInf, .5);
     if (this.T === 'ia') n += nEnergy * .16; return (Math.min(3.2, n) + nEnergy * .9 * this.rule('botin')) * nK;
@@ -482,13 +476,16 @@ class Game {
     const o = this.aPending.shift(); if (!o) return ''; let s = '';
     if (o.t === 'ev') { const q = EVENTS.find(z => z.id === o.id); const nM = this.weigh(q.o[k].oFit, o.c).m; s = q.o[k].fn(this, o.c, nM) || ''; this.mSeen[o.id] = (this.mSeen[o.id] || 0) + 1; this.news(`${q.t}: ${s}`, 1); }
     if (o.t === 'card') { const q = CARDS.find(z => z.id === o.a[k]); this.aCards.push(q.id); if (q.flag) this.mFlag[q.flag] = 1; if (q.run) s = q.run(this); if (typeof s !== 'string') s = ''; }
-    if (o.t === 'mut') { if (k < 0) { this.pts(6); s = []; } else { this.oStats.muts++; s = this.gain(o.a[k]); } }
+    if (o.t === 'mut') { if (k < 0) { this.pts(6); s = []; } else { this.oStats.muts++; this.nGifts++; s = this.gain(o.a[k]); } }
+    if (o.t === 'quit' && k === 0) { this.finish(false); return ''; }
+    if (o.t === 'goal') this.takeGoal(k < 0 ? null : o.a[k]);
+    if (o.t === 'last' && k >= 0) { const q = LAST.find(z => z.id === o.a[k]); this.bLast = 2; s = q.run(this) || ''; this.news(`${q.n}: ${s}`, 2); }
     this.recalc(); this.tally(); return s;
   }
 
   // ---------- Active abilities ----------
   ability(id) { return id === 'sabotaje' ? SABOTAGE : THREATS[this.T].aAbilities.find(q => q.sId === id); }
-  abCost(id) { const q = this.ability(id); if (id === 'desembarco' && this.nReserve > 0) return 0; return Math.round(q.nCost * (this.mFlag.oficio ? 1 : Math.pow(1.16, Math.min(9, this.mUse[id] || 0))) * (this.perk()?.act || 1) * (.85 + .15 * DIFFS[this.sDiff].cost)); }
+  abCost(id) { const q = this.ability(id); if (id === 'desembarco' && this.nReserve > 0) return 0; if (this.nFreeAct > 0) return 0; return Math.round(q.nCost * (this.mFlag.oficio ? 1 : Math.pow(1.16, Math.min(9, this.mUse[id] || 0))) * (this.perk()?.act || 1) * (.85 + .15 * DIFFS[this.sDiff].cost)); }
   abReady(id) { return Math.max(0, (this.mCd[id] || 0) - this.iDay); }
   abTarget(id, i) {
     const s = this.ability(id).sTarget, o = this.aC[i]; if (s === 'infected') return o.I > 2e-4; if (s === 'proj') return this.aProj.some(q => q.c === i); if (s === 'ripe') return o.I > .25 && !o.ripe;
@@ -496,7 +493,7 @@ class Game {
   }
   use(id, c) {
     const q = this.ability(id), n = this.abCost(id); if (this.abReady(id) || this.nPoints < n || (q.sTarget !== 'none' && !this.abTarget(id, c))) return null;
-    this.pts(-n); const bFree = id === 'desembarco' && this.nReserve > 0; if (!bFree) this.mUse[id] = (this.mUse[id] || 0) + 1; this.mCd[id] = this.iDay + Math.round(q.iCd * (this.perk()?.act ? .75 : 1) * (this.mFlag.oficio ? .6 : 1));
+    this.pts(-n); const bFree = id === 'desembarco' && this.nReserve > 0; if (!bFree && this.nFreeAct > 0) this.nFreeAct--; this.strike(id, c); if (!bFree) this.mUse[id] = (this.mUse[id] || 0) + 1; this.mCd[id] = this.iDay + Math.round(q.iCd * (this.perk()?.act ? .75 : 1) * (this.mFlag.oficio ? .6 : 1));
     const o = c >= 0 ? this.aC[c] : null, p = c >= 0 ? COUNTRIES[c] : null; let s = q.sName;
     const fnFocus = nF => { this.seed(c, nF); this.aFx.push({ k: 'hit', c }); };
     // Hitting a laboratory also destroys part of the work already done, in proportion to its weight.
@@ -548,7 +545,7 @@ class Game {
     const aG = COUNTRIES.map((p, i) => { const o = this.aC[i]; let g = 0; if (this.bCure) nRes += this.research(i) * (1 - .0045 * 45 * this.rule('olvido')); if (o.I > 0) { g = this.grow(i, nK); const l = o.I * this.lethal(i), s = oS.milKill ? this.shot(i) : 0; nI += g * p.popShare; nD += l * p.popShare; nShot += s * p.popShare; nFade += this.fades(i) * p.popShare; nE += o.I * p.gdpShare; nSee += Math.pow(o.I, .35) * (.25 + p.health) * nVis; nA += (nVis * Math.pow(o.I, .4) * .13 + l * 2.6) * GOVS[o.gov].vig * (1 - o.a * .55) * (p.popShare + p.rc) / 2; } return g; });
     const mIn = {}; this.routes((i, j, k, n) => { if (this.aC[j].I <= 0) mIn[j] = (mIn[j] || 0) + n; }); if (this.T === 'hongo') for (let i = 0; i < N_COUNTRIES; i++) if (this.aC[i].I > .01) { const a = this.windTargets(i).filter(j => this.aC[j].I <= 0), n = .0024 * (1 + this.S.viento * 1.9) * Math.pow(this.aC[i].I, .4); a.forEach(j => { mIn[j] = (mIn[j] || 0) + n / a.length; }); }
     let nNew = Object.values(mIn).reduce((n, q) => n + 1 - Math.exp(-q * 30), 0); if (this.rule('cadena')) nNew *= 1 + .6 * this.rule('cadena'); if (this.T === 'alien' && this.S.aire > .5 && this.nCountries < N_COUNTRIES) nNew += .0035 * 30 * this.S.aire;
-    const nFear = (.0065 * this.nAware + (.0022 + .021 * Math.pow(this.nInf + this.nDead, .4)) * (1 - Math.max(0, this.S.sig) * .48) * (.8 + this.S.grav * 2.1)) * (1 - this.nAware);
+    const nFear = (.0065 * this.nAware + (.0022 + .021 * Math.pow(this.nInf + this.nDead, .4)) * (1 - Math.max(0, this.S.sig) * .3) * (.8 + this.S.grav * 2.1)) * (1 - this.nAware);
     return { aG, grow: nI, dead: nD, shot: nShot, fade: nFade, net: nI - nShot - nFade, trips: nNew, seen: nSee * .55 * oD.vig * this.condK('vig'), alarm: (nA + (this.bDetected ? nFear : 0)) * this.alarmK() - (this.bDetected ? this.nAware * .0045 * this.rule('olvido') : 0), cure: nRes * (1 - this.surge()) / this.brake(), brake: this.brake(), caos: Math.max(.1, 1 + this.S.caos * 1.65) + 2.1 * this.rule('terror') * this.nAware, pay: this.income(nI, nD, nE) };
   }
   // What a purchase changes today: runs the rates with and without it. s is an upgrade or a list; iLvl asks for its second level.

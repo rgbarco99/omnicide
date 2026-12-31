@@ -6,7 +6,7 @@ const ENDINGS = {
   virus: [
     { n: 'La última bata', h: 'Nadie para leer este titular', x: THREATS.virus.sWin, p: 'Gana con Virus.' },
     { n: 'Nadie tosió', h: 'Todo parecía ir bien', x: 'No hubo sirenas ni ruedas de prensa. Cuando alguien quiso ponerte nombre, ya no quedaba quien lo apuntara.', p: 'Llega a 500 millones de personas antes de que te descubran.', t: g => g.oStats.stealthPop >= 5e8 },
-    { n: 'Mil apellidos', h: 'Se busca cuál de todos era', x: 'Mutaste tantas veces que la vacuna llevaba el nombre de un pariente lejano. Ni tú te reconoces en las fotos del principio.', p: 'Acepta cuatro mutaciones gratis en una partida.', t: g => g.oStats.muts >= 4 },
+    { n: 'Mil apellidos', h: 'Se busca cuál de todos era', x: 'Mutaste tantas veces que la vacuna llevaba el nombre de un pariente lejano. Ni tú te reconoces en las fotos del principio.', p: 'Acepta tres mutaciones gratis en una partida.', t: g => g.oStats.muts >= 3 },
     { n: 'Segunda dosis', h: 'Vuelva usted mañana', x: 'La vacuna estaba en el camión, el camión en la autopista y la autopista en silencio. Faltaban dos días.', p: 'Gana con la vacuna por encima del 70 %.', t: g => g.oStats.peak > .7 }],
   bacteria: [
     { n: 'De vuelta en casa', h: 'El táper del fondo tenía razón', x: THREATS.bacteria.sWin, p: 'Gana con Bacteria.' },
@@ -31,8 +31,8 @@ const ENDINGS = {
   nanobots: [
     { n: 'Esfera perfecta', h: 'Se vende planeta, buen estado, poco grano', x: THREATS.nanobots.sWin, p: 'Gana con Nanobots.' },
     { n: 'Cero defectos', h: 'Control de calidad superado', x: 'Ni una purga, ni una copia torcida. La obra es impecable y no hay nadie para aplaudirla.', p: 'Gana sin purgas y usando la suma de verificación dos veces como mucho.', t: g => !g.oStats.purges && (g.mUse.checksum || 0) <= 2 },
-    { n: 'Purpurina', h: 'No sale ni con agua', x: 'Te rompiste muchas veces y cada pedazo siguió por su cuenta. El mundo brilla como una fiesta que nadie recogió.', p: 'Gana después de cuatro purgas.', t: g => g.oStats.purges >= 4 },
-    { n: 'La última fábrica', h: 'Turno de noche permanente', x: 'Devoraste las fábricas una a una y al final eras una sola, enorme, que solo sabía fabricarse.', p: 'Devora la industria de quince países.', t: g => g.aC.filter(o => o.ripe).length >= 15 }],
+    { n: 'Purpurina', h: 'No sale ni con agua', x: 'Te rompiste muchas veces y cada pedazo siguió por su cuenta. El mundo brilla como una fiesta que nadie recogió.', p: 'Gana después de tres purgas.', t: g => g.oStats.purges >= 3 },
+    { n: 'La última fábrica', h: 'Turno de noche permanente', x: 'Devoraste las fábricas una a una y al final eras una sola, enorme, que solo sabía fabricarse.', p: 'Devora la industria de doce países.', t: g => g.aC.filter(o => o.ripe).length >= 12 }],
   alien: [
     { n: 'Reservado', h: 'Cambio de titularidad', x: THREATS.alien.sWin, p: 'Gana con Invasión.' },
     { n: 'Los vecinos de arriba', h: 'Traen postre', x: 'Al final no fue una guerra, fue una mudanza. Os cruzáis en el portal y hacéis como que miráis el móvil.', p: 'Gana con menos de un 8 % de abducidos.', t: g => g.nDead < .08 },

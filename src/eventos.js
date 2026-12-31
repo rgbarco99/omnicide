@@ -10,10 +10,10 @@ const body = ['virus', 'bacteria', 'hongo', 'zombies'];
 
 // ---------- Difficulty: also sets how long a game lasts ----------
 const DIFFS = {
-  brote:       { sName: 'Brote', sTime: '10-15 min', sDesc: 'El mundo tarda en creérselo. Buena para probar una amenaza nueva.', secDay: .62, spread: 1.42, vig: .72, cure: 2.5, cost: .9, inc: 1.4, policy: 70, target: .82, event: 46, mil: .65, load: 20, proj: 0 },
-  epidemia:    { sName: 'Epidemia', sTime: '20-30 min', sDesc: 'Gobiernos despiertos y una respuesta mundial seria.', secDay: .95, spread: 1.08, vig: .95, cure: 2.7, cost: 1.02, inc: 1.32, policy: 46, target: .88, event: 46, mil: .95, load: 17, proj: 0 },
-  catastrofe:  { sName: 'Catástrofe', sTime: '30-40 min', sDesc: 'El consejo mundial aprende de tus mejoras y los países lanzan proyectos especiales.', secDay: 1.35, spread: .92, vig: 1.18, cure: 2.32, cost: 1.08, inc: 1.36, policy: 34, target: .92, event: 46, mil: 1.15, load: 17, proj: 105 },
-  apocalipsis: { sName: 'Apocalipsis', sTime: 'más de 40 min', sDesc: 'Proyectos especiales sin descanso y respuesta feroz. Sin sinergias no hay final.', secDay: 1.6, spread: .85, vig: 1.38, cure: 1.72, cost: 1.14, inc: 1.4, policy: 26, target: .95, event: 46, mil: 1.22, load: 17, proj: 75 }
+  brote:       { sName: 'Brote', sTime: '15-20 min', sDesc: 'El mundo tarda en creérselo. Buena para probar una amenaza nueva.', secDay: .62, spread: 1.42, vig: .76, cure: 2.6, cost: .9, inc: 1.4, policy: 70, target: .82, event: 46, mil: .65, load: 20, proj: 0 },
+  epidemia:    { sName: 'Epidemia', sTime: '20-30 min', sDesc: 'Gobiernos despiertos y una respuesta mundial seria.', secDay: .95, spread: 1.08, vig: 1.05, cure: 2.8, cost: 1.02, inc: 1.32, policy: 46, target: .88, event: 46, mil: .95, load: 17, proj: 0 },
+  catastrofe:  { sName: 'Catástrofe', sTime: '25-40 min', sDesc: 'El consejo mundial aprende de tus mejoras y los países lanzan proyectos especiales.', secDay: 1.35, spread: .92, vig: 1.4, cure: 2.75, cost: 1.08, inc: 1.36, policy: 34, target: .92, event: 46, mil: 1.15, load: 17, proj: 105 },
+  apocalipsis: { sName: 'Apocalipsis', sTime: '30-50 min', sDesc: 'Proyectos especiales sin descanso y respuesta feroz. Sin sinergias no hay final.', secDay: 1.6, spread: .85, vig: 1.68, cure: 1.95, cost: 1.14, inc: 1.4, policy: 26, target: .95, event: 46, mil: 1.22, load: 17, proj: 75 }
 };
 
 // ---------- World conditions: two per game ----------
@@ -105,22 +105,22 @@ const CARDS = [
 
 // ---------- World council: policies adapt to how you play ----------
 const POLICIES = [
-  { id: 'aereo', sIcon: 'airplane-arrival', n: 'Controles en aeropuertos', d: 'El tráfico aéreo te sirve un 45 % menos.', days: 150, w: g => 1 + 2.2 * g.S.aire, run: g => g.mod('aire', -.45, 150), not: ['alien', 'zombies', 'hongo'] },
-  { id: 'puertos', sIcon: 'harbor-dock', n: 'Inspección de puertos', d: 'El tráfico marítimo te sirve un 50 % menos.', days: 150, w: g => 1 + 2 * g.S.mar, run: g => g.mod('mar', -.5, 150), not: ['alien', 'ia'] },
-  { id: 'fronteras', sIcon: 'barbed-wire', n: 'Vallas y patrullas', d: 'Cruzar por tierra cuesta el doble.', days: 160, w: g => 1 + 1.6 * g.S.tier, run: g => g.mod('tier', -.5, 160) },
-  { id: 'higiene', sIcon: 'soap', n: 'Campaña de higiene', d: 'Menos contagio durante 120 días.', days: 120, w: () => 2, run: g => g.mod('con', -.3, 120), only: bio },
-  { id: 'cooperacion', sIcon: 'world', n: 'Consorcio científico', d: 'La respuesta mundial va un 40 % más rápida durante 120 días.', days: 120, w: g => 2 + 4 * g.nCure, run: g => g.mod('fren', -.32, 120) },
-  { id: 'fondos', sIcon: 'cash', n: 'Fondo de emergencia', d: 'La respuesta avanza un 4 % de golpe.', days: 0, w: g => g.iAlert >= 3 ? 2.5 : .5, run: g => g.cure(.04) },
-  { id: 'rastreo', sIcon: 'magnifying-glass', n: 'Rastreo masivo', d: 'Tu sigilo sirve de poco durante 140 días.', days: 140, w: g => .6 + 5 * g.S.sig, run: g => g.mod('sig', -.3, 140) },
-  { id: 'marcial', sIcon: 'police-badge', n: 'Ley marcial coordinada', d: 'Se recupera el orden en los países que aún aguantan.', days: 0, w: g => 1 + 3 * g.S.caos, run: g => g.orderAll(.22, i => g.aC[i].o > .3) },
+  { id: 'aereo', sIcon: 'airplane-arrival', n: 'Controles en aeropuertos', d: 'Moverte por aire se te complica mucho durante 150 días.', days: 150, w: g => 1 + 2.2 * g.S.aire, run: g => g.mod('aire', -.8, 150), not: ['alien', 'zombies', 'hongo'] },
+  { id: 'puertos', sIcon: 'harbor-dock', n: 'Inspección de puertos', d: 'Moverte por mar se te complica mucho durante 150 días.', days: 150, w: g => 1 + 2 * g.S.mar, run: g => g.mod('mar', -.8, 150), not: ['alien', 'ia'] },
+  { id: 'fronteras', sIcon: 'barbed-wire', n: 'Vallas y patrullas', d: 'Cruzar por tierra cuesta mucho más durante 160 días.', days: 160, w: g => 1 + 1.6 * g.S.tier, run: g => g.mod('tier', -.8, 160) },
+  { id: 'higiene', sIcon: 'soap', n: 'Campaña de higiene', d: 'Menos contagio durante 120 días.', days: 120, w: () => 2, run: g => g.mod('con', -.55, 120), only: bio },
+  { id: 'cooperacion', sIcon: 'world', n: 'Consorcio científico', d: 'Comparten datos: la respuesta mundial acelera durante 120 días.', days: 120, w: g => 2 + 4 * g.nCure, run: g => g.mod('fren', -.5, 120) },
+  { id: 'fondos', sIcon: 'cash', n: 'Fondo de emergencia', d: 'La respuesta avanza un 7 % de golpe.', days: 0, w: g => g.iAlert >= 3 ? 2.5 : .5, run: g => g.cure(.07) },
+  { id: 'rastreo', sIcon: 'magnifying-glass', n: 'Rastreo masivo', d: 'Tu sigilo sirve de poco durante 140 días.', days: 140, w: g => .6 + 5 * g.S.sig, run: g => g.mod('sig', -.6, 140) },
+  { id: 'marcial', sIcon: 'police-badge', n: 'Ley marcial coordinada', d: 'Se recupera el orden en los países que aún aguantan.', days: 0, w: g => 1 + 3 * g.S.caos, run: g => g.orderAll(.32, i => g.aC[i].o > .3) },
   { id: 'arca', sIcon: 'locked-fortress', n: 'Zonas refugio', d: 'Siete países sin afectar cierran a cal y canto.', days: 0, w: g => g.nDom > .1 ? 2.4 : .3, run: g => { for (let k = 0; k < 7; k++) { const c = g.choose(i => isFree(g, i) && !g.aC[i].fort, i => COUNTRIES[i].remote ? 3 : 1); if (c >= 0) g.fortify(c); } } },
-  { id: 'armas', sIcon: 'battle-tank', n: 'Coalición militar', d: 'Los ejércitos golpean un 50 % más fuerte durante 130 días.', days: 130, w: () => 4, run: g => g.mod('def', -.4, 130), only: ['zombies', 'alien', 'nanobots'] },
-  { id: 'aislar', sIcon: 'unplugged', n: 'Desconexión preventiva', d: 'Menos propagación digital durante 110 días.', days: 110, w: () => 4, run: g => g.mod('con', -.32, 110), only: ['ia', 'idea'] },
-  { id: 'verifica', sIcon: 'checklist', n: 'Verificadores en directo', d: 'Los convencidos dudan más durante 120 días.', days: 120, w: () => 4, run: g => g.mod('dur', -.4, 120), only: ['idea'] },
-  { id: 'recetas', sIcon: 'pill', n: 'Antibióticos de reserva', d: 'Un fármaco nuevo reduce tu resistencia.', days: 0, w: () => 4, run: g => { g.nMeter = Math.max(0, g.nMeter - .16); }, only: ['bacteria'] },
-  { id: 'fungicida', sIcon: 'spray', n: 'Fumigación aérea', d: 'Menos contagio en países cálidos y húmedos durante 120 días.', days: 120, w: () => 4, run: g => g.mod('con', -.3, 120), only: ['hongo'] },
-  { id: 'pem', sIcon: 'electric', n: 'Pulsos de prueba', d: 'Tu error de copia sube 30 puntos.', days: 0, w: () => 4, run: g => { g.nMeter = Math.min(.99, g.nMeter + .3); }, only: ['nanobots'] },
-  { id: 'racion', sIcon: 'granary', n: 'Racionamiento', d: 'Cuesta más provocar caos durante 150 días.', days: 150, w: g => 1 + 2 * g.S.caos, run: g => g.mod('caos', -.3, 150) }
+  { id: 'armas', sIcon: 'battle-tank', n: 'Coalición militar', d: 'Los ejércitos golpean mucho más fuerte durante 130 días.', days: 130, w: () => 4, run: g => g.mod('def', -.7, 130), only: ['zombies', 'alien', 'nanobots'] },
+  { id: 'aislar', sIcon: 'unplugged', n: 'Desconexión preventiva', d: 'Menos propagación digital durante 110 días.', days: 110, w: () => 4, run: g => g.mod('con', -.58, 110), only: ['ia', 'idea'] },
+  { id: 'verifica', sIcon: 'checklist', n: 'Verificadores en directo', d: 'Los convencidos dudan más durante 120 días.', days: 120, w: () => 4, run: g => g.mod('dur', -.7, 120), only: ['idea'] },
+  { id: 'recetas', sIcon: 'pill', n: 'Antibióticos de reserva', d: 'Un fármaco nuevo reduce tu resistencia.', days: 0, w: () => 4, run: g => { g.nMeter = Math.max(0, g.nMeter - .22); }, only: ['bacteria'] },
+  { id: 'fungicida', sIcon: 'spray', n: 'Fumigación aérea', d: 'Menos contagio en países cálidos y húmedos durante 120 días.', days: 120, w: () => 4, run: g => g.mod('con', -.55, 120), only: ['hongo'] },
+  { id: 'pem', sIcon: 'electric', n: 'Pulsos de prueba', d: 'Tu error de copia sube 40 puntos.', days: 0, w: () => 4, run: g => { g.nMeter = Math.min(.99, g.nMeter + .4); }, only: ['nanobots'] },
+  { id: 'racion', sIcon: 'granary', n: 'Racionamiento', d: 'Cuesta más provocar caos durante 150 días.', days: 150, w: g => 1 + 2 * g.S.caos, run: g => g.mod('caos', -.55, 150) }
 ];
 
 // ---------- Dated events: timing matters ----------
@@ -159,7 +159,7 @@ const FEATS = [
   { id: 'primera', n: 'Primer final', d: 'Gana una partida.', t: (g, m) => g.bWon },
   { id: 'ocho', n: 'Omnicida', d: 'Gana con las ocho amenazas.', t: (g, m) => THREAT_IDS.every(k => m.wins[k]) },
   { id: 'apoc', n: 'Sin red', d: 'Gana en Apocalipsis.', t: g => g.bWon && g.sDiff === 'apocalipsis' },
-  { id: 'rapido', n: 'Con prisa', d: 'Gana en menos de 400 días.', t: g => g.bWon && g.iDay < 400 },
+  { id: 'rapido', n: 'Con prisa', d: 'Gana en menos de 220 días.', t: g => g.bWon && g.iDay < 220 },
   { id: 'silencio', n: 'De puntillas', d: 'Llega a mil millones de afectados antes de que te detecten.', t: g => g.oStats.stealthPop >= 1e9 },
   { id: 'sinergias', n: 'Química pura', d: 'Activa 6 sinergias en una partida.', t: g => g.aSynOn.length >= 6 },
   { id: 'groenlandia', n: 'Alguien vivía en Groenlandia', d: 'Llega a Groenlandia.', t: g => g.aC[COUNTRY_INDEX.GRL].I + g.aC[COUNTRY_INDEX.GRL].D > 0 },
@@ -176,7 +176,12 @@ const FEATS = [
   { id: 'casi', n: 'Por los pelos', d: 'Pierde con más del 80 % del objetivo cumplido.', t: g => g.bOver && !g.bWon && g.nDom / g.nTarget > .8 },
   { id: 'caras', n: 'Cuatro caras', d: 'Descubre los cuatro finales de una amenaza.', t: (g, m) => THREAT_IDS.some(k => (m.ends?.[k] || []).length >= 4) },
   { id: 'sabotaje', n: 'Obra parada', d: 'Hunde tres proyectos especiales en una partida.', t: g => g.oStats.proj >= 3 },
-  { id: 'ligero', n: 'Equipaje de mano', d: 'Gana en Catástrofe o más sin pasarte nunca de carga.', t: g => g.bWon && ['catastrofe', 'apocalipsis'].includes(g.sDiff) && !g.oStats.over },
+  { id: 'equipaje', n: 'Equipaje de mano', d: 'Gana en Catástrofe o más sin pasarte nunca de carga.', t: g => g.bWon && ['catastrofe', 'apocalipsis'].includes(g.sDiff) && !g.oStats.over },
+  { id: 'bastilla', n: 'Catorce de julio', d: 'Toma los tres bastiones sin sufrir un contraataque.', t: g => !!g.bStormed && !g.oStats.strikes },
+  { id: 'veto', n: 'Derecho a veto', d: 'Tumba cinco planes del consejo en una partida.', t: g => g.oStats.dropped >= 5 },
+  { id: 'encargos', n: 'Autónomo', d: 'Cumple cinco encargos en una partida.', t: g => g.oStats.goals >= 5 },
+  { id: 'rumbos', n: 'Agencia de viajes', d: 'Cumple quince rumbos en una partida.', t: g => g.oStats.aims >= 15 },
+  { id: 'carta', n: 'Carta ganadora', d: 'Gana después de jugar tu última carta.', t: g => g.bWon && g.bLast === 2 },
   { id: 'veterano', n: 'Experiencia laboral', d: 'Juega 20 partidas.', t: (g, m) => m.plays >= 20 }
 ];
 const isBadSyn = o => (o.oEff.sig || 0) <= -.2 || (o.oEff.con || 0) < 0 || (o.oEff.adn || 0) < 0 || (o.oEff.err || 0) > 0 || (o.oEff.dur || 0) < 0;

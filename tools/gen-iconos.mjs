@@ -1,7 +1,7 @@
 // Extracts only the icons the game uses from the game-icons set (CC BY 3.0, game-icons.net).
 import fs from 'node:fs';
 const o = JSON.parse(fs.readFileSync('node_modules/@iconify-json/game-icons/icons.json')); const used = new Set();
-for (const f of ['amenazas', 'ampliacion', 'eventos', 'sucesos', 'motor', 'ui', 'mapa', 'arte'].filter(f => fs.existsSync(`src/${f}.js`))) { const s = fs.readFileSync(`src/${f}.js`, 'utf8'); for (const re of [/\bspec\('[^']+', '([a-z0-9-]+)'/g, /\bup\('([a-z0-9-]+)'/g, /sIcon: ?'([a-z0-9-]+)'/g, /\bicon\('([a-z0-9-]+)'/g, /\bICONS\['([a-z0-9-]+)'\]/g]) for (const m of s.matchAll(re)) used.add(m[1]); }
+for (const f of ['amenazas', 'ampliacion', 'eventos', 'sucesos', 'motor', 'tactica', 'ui', 'mapa', 'arte'].filter(f => fs.existsSync(`src/${f}.js`))) { const s = fs.readFileSync(`src/${f}.js`, 'utf8'); for (const re of [/\bspec\('[^']+', '([a-z0-9-]+)'/g, /\bup\('([a-z0-9-]+)'/g, /sIcon: ?'([a-z0-9-]+)'/g, /\bicon\('([a-z0-9-]+)'/g, /\bICONS\['([a-z0-9-]+)'\]/g]) for (const m of s.matchAll(re)) used.add(m[1]); }
 // The interface passes names around as plain strings: accept any quoted word that is an icon.
 for (const f of ['ui', 'mapa', 'arte'].filter(f => fs.existsSync(`src/${f}.js`))) for (const m of fs.readFileSync(`src/${f}.js`, 'utf8').matchAll(/'([a-z]+(?:-[a-z0-9]+)*)'/g)) if (o.icons[m[1]] && !['virus', 'world', 'sun', 'eye', 'run', 'hand'].includes(m[1])) used.add(m[1]);
 if (fs.existsSync('src/index.html')) for (const m of fs.readFileSync('src/index.html', 'utf8').matchAll(/data-icon="([a-z0-9-]+)"/g)) used.add(m[1]);

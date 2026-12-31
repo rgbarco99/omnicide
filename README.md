@@ -6,13 +6,17 @@ Juego de estrategia para el móvil en el que la amenaza eres tú. Eliges un viru
 
 **Jugar: https://rgbarco99.github.io/omnicide/**
 
-![Capturas: inicio, mapa, mejoras, suceso y final](docs/capturas.jpg)
+![Capturas: inicio, mapa con tus frentes, plan del consejo, mejoras, última resistencia y final](docs/capturas.jpg)
 
 ## Qué tiene
 
 - 8 amenazas, cada una con su aspecto, sus reglas y 4 finales ilustrados.
 - 51 mejoras por amenaza, con sinergias, tres especializaciones excluyentes y un segundo nivel para reforzarlas o aligerarlas.
 - 96 sucesos que dependen de lo que hayas elegido y te avisan de si una decisión te conviene.
+- **Rumbo**: eliges hacia qué país empujar, con los días que faltan y lo que ganas al llegar.
+- **Consejo mundial**: anuncia sus medidas antes de votarlas y puedes tumbarlas, golpear a quien las promueve o prepararte.
+- **Encargos**: objetivos cortos, uno a elegir entre tres, con premio.
+- **Última resistencia**: tres bastiones que contraatacan. Si caen los tres, ganas.
 - Países con población, riqueza, clima, sanidad y fronteras propias.
 - 4 dificultades, reto diario, logros y partida guardada en el propio dispositivo.
 
@@ -27,11 +31,13 @@ npm install
 npm run build   # src/ -> index.html
 npm run sim     # partidas automáticas para medir el equilibrio
 npm run fuzz    # prueba todas las opciones de todos los sucesos
+npm run tactic  # prueba encargos, medidas, bastiones y premios
 ```
 
 | Carpeta | Contenido |
 |---|---|
 | `src/motor.js` | Motor del juego, sin acceso a la pantalla |
+| `src/tactica.js` | Rumbo, consejo, encargos y última resistencia |
 | `src/amenazas.js`, `src/ampliacion.js` | Amenazas, mejoras y especializaciones |
 | `src/eventos.js`, `src/sucesos.js`, `src/finales.js` | Dificultades, sucesos y finales |
 | `src/ui.js`, `src/mapa.js`, `src/arte.js`, `src/sonido.js` | Interfaz, mapa, dibujos y sonido |

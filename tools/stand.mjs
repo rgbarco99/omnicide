@@ -1,0 +1,7 @@
+// How often each new decision appears and whether the last stand is a real contest. Usage: node tools/stand.mjs [n]
+import { play } from './sim.mjs'; const N = +(process.argv[2] || 3), aT = ['virus', 'bacteria', 'hongo', 'zombies', 'ia', 'nanobots', 'alien', 'idea'];
+for (const d of (process.argv.slice(2).find(s => s.startsWith('d='))?.slice(2) || 'epidemia,catastrofe,apocalipsis').split(',')) {
+  const q = { games: 0, won: 0, stand: 0, standWon: 0, stormed: 0, last: 0, lastWon: 0, veto: 0, dropped: 0, goals: 0, aims: 0, sieges: 0, quit: 0 }, aLen = [], aDays = [];
+  for (const t of aT) for (const b of ['sigilo', 'rapido', 'caos', 'control']) for (let i = 0; i < N; i++) { let iS = 0; const { g } = play(t, d, 77 + i, b, g => { if (g.aBast && !iS) iS = g.iDay; }); q.games++; q.won += g.bWon ? 1 : 0; if (iS) { q.stand++; q.standWon += g.bWon ? 1 : 0; aLen.push(g.iDay - iS); } q.stormed += g.bStormed ? 1 : 0; if (g.bLast) { q.last++; q.lastWon += g.bWon ? 1 : 0; } q.veto += g.nVetoes; q.dropped += g.oStats.dropped; q.goals += g.oStats.goals; q.aims += g.oStats.aims; q.sieges += g.nSieges; q.quit += g.bAsked || 0; aDays.push(g.iDay); }
+  const med = a => a.sort((x, y) => x - y)[a.length >> 1]; for (const k of ['veto', 'dropped', 'goals', 'aims', 'sieges']) q[k] = +(q[k] / q.games).toFixed(1); console.log(d, JSON.stringify(q), 'days', med(aDays), 'of which last stand', med(aLen));
+}
