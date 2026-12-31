@@ -1,0 +1,5 @@
+// Every rule, name and description of the expanded tree must render without gaps, for any strength.
+import { load } from './engine.mjs'; const E = load(); let bad = 0, n = 0; const say = s => { bad++; console.log(s); };
+for (const k of E.THREAT_IDS) { const t = E.THREATS[k]; for (const q of t.aSpecs) { const r = [.3, .5, .7, 1, 1.4].map(x => E.RULES[q.sFlag](x, t)); r.forEach(s => { n++; if (/undefined|NaN|Infinity/.test(s)) say(`${k} ${q.sName}: ${s}`); }); if (!E.RULE_FUEL[q.sFlag]) say('no fuel ' + q.sFlag); if (process.argv[2]) console.log(k.padEnd(9), q.sName.padEnd(22), r[3]); }
+  const aAll = [...t.aBranches, ...t.aSpecs].flatMap(b => b.aUp), aN = aAll.map(u => u.sName), aI = aAll.map(u => u.sIcon); aN.filter((s, i) => aN.indexOf(s) !== i).forEach(s => say(`${k} repeated name ${s}`)); aI.filter((s, i) => aI.indexOf(s) !== i).forEach(s => say(`${k} repeated icon ${s}`)); aAll.forEach(u => { for (const e in u.oEff) if (e !== 'rev' && !E.STAT_KEYS.includes(e)) say(`${k} ${u.sName} unknown stat ${e}`); }); }
+console.log('rules rendered', n, 'problems', bad);

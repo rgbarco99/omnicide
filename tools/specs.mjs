@@ -1,0 +1,4 @@
+// Win rate of every specialisation, played by every style, against playing without one.
+//   node tools/specs.mjs catastrofe 8 [threats]
+import { load } from './engine.mjs'; import { play } from './sim.mjs'; const E = load(), [d, n, t] = process.argv.slice(2), N = +n, aB = ['sigilo', 'rapido', 'caos', 'control'];
+for (const k of t ? t.split(',') : E.THREAT_IDS) for (const b of ['-', 'd', 'e', 'f']) { let nW = 0, nD = 0; const a = aB.map(s => { let w = 0; for (let i = 0; i < N; i++) { const { g } = play(k, d, 7000 + i * 53, s, null, { spec: b }); w += g.bWon; nD += Math.min(1, g.nDom / g.nTarget); } nW += w; return Math.round(w / N * 100); }); const q = b === '-' ? { sName: '(ninguna)', sFlag: '' } : E.THREATS[k].aSpecs['def'.indexOf(b)]; console.log(k.padEnd(9), q.sName.padEnd(24), q.sFlag.padEnd(10), String(Math.round(nW / N / 4 * 100)).padStart(3) + '%', 'dom', Math.round(nD / N / 4 * 100), '|', a.join(' ')); }

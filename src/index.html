@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Omnicide</title>
+<meta name="description" content="Eres la amenaza. Extiende un virus, una IA, una horda o una idea por un mundo con países reales antes de que encuentren cómo pararte. 8 amenazas y 32 finales, en el navegador.">
+<meta property="og:type" content="website"><meta property="og:title" content="Omnicide"><meta property="og:description" content="Eres la amenaza. Extiende un virus, una IA, una horda o una idea por un mundo con países reales antes de que encuentren cómo pararte. 8 amenazas y 32 finales, en el navegador.">
+<meta property="og:url" content="https://rgbarco99.github.io/omnicide/"><meta property="og:image" content="https://rgbarco99.github.io/omnicide/iconos/portada.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="iconos/icono-32.png" sizes="32x32"><link rel="icon" href="iconos/icono-192.png" sizes="192x192"><link rel="apple-touch-icon" href="iconos/icono-180.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Omnicide">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1c060d">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Doto:wght@900&family=Grenze+Gotisch:wght@700&family=Rubik+Dirt&family=Sniglet:wght@800&family=Sofia+Sans+Condensed:wght@800&family=Sofia+Sans:wght@400;600;700;800&family=Tektur:wght@700&family=Titan+One&family=Zen+Dots&display=swap">
+<style>/*CSS*/</style>
+</head>
+<body data-theme="virus">
+<div id="world"><canvas id="mapBack"></canvas><canvas id="mapFront" aria-label="Mapa del mundo"></canvas></div>
+
+<div id="hud" hidden>
+  <div id="top">
+    <div id="row1"><button class="round" id="btnMenu" aria-label="Pausa y ajustes" data-icon="cog"></button><div id="date"></div><div id="alert"></div></div>
+    <div id="nums"><div><span id="lbInf"></span><b id="nInf"></b></div><div><span id="lbDead"></span><b id="nDead"></b></div><div><span id="lbCure"></span><b id="nCure"></b><div class="bar c"><i id="barCure"></i></div></div></div>
+    <div id="goal"><div class="bar"><i id="barGoal"></i></div><span id="txGoal"></span></div>
+  </div>
+  <div id="ticker" aria-live="off"><span></span></div>
+  <div id="air">
+    <div id="breaking" role="status"><small>Última hora</small><b></b></div>
+    <div id="hint" hidden></div>
+    <div id="toast"></div>
+    <div id="toolsL" role="group" aria-label="Velocidad"><button data-speed="0" aria-label="Pausa"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 1h4v14H2zM10 1h4v14h-4z"/></svg></button><button data-speed="1" aria-label="Velocidad normal">×1</button><button data-speed="2" aria-label="Velocidad doble">×2</button><button data-speed="4" aria-label="Velocidad máxima">×4</button></div>
+    <div id="toolsR"><button id="meter"></button><button class="round" id="btnFit" aria-label="Ver el mundo entero" data-icon="world"></button></div>
+    <div id="card" hidden></div>
+  </div>
+  <nav id="dock"><button id="btnAct"><i data-icon="bolt-eye"></i>Actuar</button><button id="btnEvo" class="main"><i data-icon="dna2"></i><b id="nPts">0</b><span id="lbEvo"></span></button><button id="btnWorld"><i data-icon="newspaper"></i>Mundo</button></nav>
+</div>
+
+<main id="home" class="screen">
+  <header><h1>Omnicide</h1><div class="arrows"><button class="round" id="btnPrev" aria-label="Anterior">‹</button><button class="round" id="btnNext" aria-label="Siguiente">›</button></div><button class="round" id="btnSound" aria-label="Sonido" data-icon="sound-on"></button><button class="round" id="btnArchive" aria-label="Archivo" data-icon="trophy"></button></header>
+  <div id="deck"></div>
+  <div id="homeFoot"></div>
+</main>
+<section id="setup" class="screen" hidden></section>
+<section id="archive" class="screen" hidden></section>
+<section id="end" class="screen" hidden></section>
+<div id="sheet" hidden></div>
+<div id="modal" hidden></div>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
